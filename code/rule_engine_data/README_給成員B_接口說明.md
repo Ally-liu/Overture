@@ -28,7 +28,7 @@
 |---|---|---|---|
 | `required_fields` | 1+7 营养标签完整性 | `required_fields[]` | 检查营养数值对象是否 8 项齐全，缺哪项列哪项（R01） |
 | `claim_threshold` | 营养声称阈值 | `claim_keywords[]`、`nutrient`、`threshold_solid/liquid`、`operator`、`downgrade_to` | 文案或标签命中关键词 → 取对应营养素数值 → 与阈值比较（液体按 /100ml、固体 /100g）→ 超标即 block，若 `downgrade_to` 存在则弹"一键降级"（R02–R06） |
-| `allergen_scan` | 致敏物扫描 | `allergen_groups{}`（8 类词库）、`sulphite_threshold_ppm: 10` | 配料表逐词匹配 8 类词库 → 命中但标签无警示 → block 并用 `warning_templates[]` 生成繁英警示栏（R07） |
+| `allergen_scan` | 致敏物扫描 | `allergen_groups{}`（8 类词库）、`sulphite_threshold_ppm: 10`、`review_keywords{}`、`exclude_keywords{}` | 三层匹配：①直接命中 → 无警示则 block + `warning_templates[]` 生成繁英警示栏；②`review_keywords`（"蛋/蛋白"等泛匹配词）命中 → 只提示人工覆核、不拦截，避免豌豆蛋白/乳清蛋白等误报；③`exclude_keywords`（如"鱼香"调味名）→ 直接排除（R07） |
 | `banned_terms` | 违禁宣称词 | `banned_terms[]`、`rewrite_suggestions[]` | 详情页文案匹配 → 命中即 block + 给改写建议（R08/R09） |
 | `required_page_elements` | 购买邀请要素 | `required_elements[]` | 商品页/结账页检查总价含税、运费、退换政策 → 缺则自动补模板（R10） |
 | `label_checklist` | 标签要素 | `checklist[]` | 8 项打勾，缺项生成补充模板（R11） |

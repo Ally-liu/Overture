@@ -58,7 +58,7 @@
       "例外情況": "無數值豁免。即使營養標籤以每食用分量標示，聲稱條件仍以每100克／毫升含量為準（CFS指引附件三註5）。注意：「無添加蔗糖」不等於「無糖」，兩者不可互換，若含果汁等其他來源糖仍不得稱「無糖」。",
       "engine": {
         "check_type": "claim_threshold",
-        "claim_keywords": ["無糖", "零糖", "不含糖", "沒有糖", "0糖", "无糖", "零糖", "sugar free", "no sugar", "zero sugar", "sugar-free"],
+        "claim_keywords": ["無糖", "零糖", "不含糖", "沒有糖", "0糖", "无糖", "sugar free", "no sugar", "zero sugar", "sugar-free"],
         "nutrient": "糖",
         "operator": "<=",
         "threshold_solid": 0.5,
@@ -81,7 +81,7 @@
       "例外情況": "無豁免；同義詞按CFS指引表4一併納入掃描（低、少、提供少量、含量低、略含、薄）。",
       "engine": {
         "check_type": "claim_threshold",
-        "claim_keywords": ["低糖", "少糖", "微糖", "低糖", "low sugar", "less sugar"],
+        "claim_keywords": ["低糖", "少糖", "微糖", "low sugar", "less sugar"],
         "nutrient": "糖",
         "operator": "<=",
         "threshold_solid": 5,
@@ -103,7 +103,7 @@
       "例外情況": "「97%不含脂肪」等「%不含脂肪」表述按「低脂」條件校驗；「100%不含脂肪／0%脂肪」按「不含脂肪」條件校驗（CFS指引第38段）。",
       "engine": {
         "check_type": "claim_threshold",
-        "claim_keywords": ["低脂", "少脂", "%不含脂肪", "低脂", "low fat", "less fat", "% fat free"],
+        "claim_keywords": ["低脂", "少脂", "%不含脂肪", "low fat", "less fat", "% fat free"],
         "nutrient": "總脂肪",
         "operator": "<=",
         "threshold_solid": 3,
@@ -176,7 +176,7 @@
         "allergen_groups": {
           "麩質穀類": ["小麥", "黑麥", "大麥", "燕麥", "裂穀小麥", "麩質", "麵粉", "小麥纖維", "wheat", "barley", "oat", "gluten", "spelt"],
           "甲殼類": ["蝦", "蟹", "龍蝦", "小龍蝦", "shrimp", "prawn", "crab", "lobster", "crustacea"],
-          "蛋類": ["蛋", "蛋白", "蛋黃", "雞蛋", "鴨蛋", "egg", "albumen", "ovalbumin"],
+          "蛋類": ["雞蛋", "鴨蛋", "鵪鶉蛋", "蛋黃", "蛋清", "卵蛋白", "蛋白霜", "溶菌酶", "蛋黃醬", "egg", "egg white", "albumen", "ovalbumin", "lysozyme", "mayonnaise"],
           "魚類": ["魚", "魚油", "吞拿魚", "鯷魚", "三文魚", "fish", "tuna", "anchovy", "salmon"],
           "花生大豆": ["花生", "大豆", "黃豆", "豆漿", "醬油", "卵磷脂", "peanut", "soy", "soya", "soybean", "lecithin"],
           "奶類": ["奶", "牛奶", "奶粉", "乳糖", "芝士", "奶油", "乳清", "煉奶", "忌廉", "milk", "whey", "lactose", "cream", "butter", "cheese"],
@@ -184,6 +184,10 @@
           "亞硫酸鹽": ["亞硫酸鹽", "二氧化硫", "E220", "sulphite", "sulfite", "sulphur dioxide"]
         },
         "sulphite_threshold_ppm": 10,
+        "review_keywords": { "蛋類": ["蛋", "蛋白"] },
+        "review_note": "泛匹配詞命中只標記人工覆核、不直接攔截，避免『豌豆蛋白／大豆蛋白／乳清蛋白』等誤報蛋類",
+        "exclude_keywords": { "魚類": ["魚香"] },
+        "exclude_note": "『魚香』為調味名稱，通常不含魚類成分，直接排除",
         "on_detect": "block_and_generate_notice",
         "warning_templates": ["可能含有微量（致敏物）", "含有微量（致敏物）", "生產此食品的廠房亦處理（致敏物）"]
       }
