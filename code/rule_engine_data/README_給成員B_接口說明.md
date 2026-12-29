@@ -1,7 +1,7 @@
 # 给成员B：规则表 JSON 接口说明
 
 > 你不用读法条，这份说明 + JSON 就够搭 Demo 了。所有法条编号、原文引用都已核对好，弹窗里直接展示即可。
-> 文件：`code/rule_engine_data/香港食飲合規規則表_v1.json`（12 条规则）
+> 文件：`code/rule_engine_data/香港食飲合規規則表_v1.json`（15 条规则，v1.3）
 
 ## 1. 整体数据流（全部前端本地跑，零额度）
 
@@ -27,8 +27,8 @@
 | check_type | 含义 | 关键参数 | 执行逻辑 |
 |---|---|---|---|
 | `required_fields` | 1+7 营养标签完整性 | `required_fields[]` | 检查营养数值对象是否 8 项齐全，缺哪项列哪项（R01） |
-| `claim_threshold` | 营养声称阈值 | `claim_keywords[]`、`nutrient`、`threshold_solid/liquid`、`operator`、`downgrade_to` | 文案或标签命中关键词 → 取对应营养素数值 → 与阈值比较（液体按 /100ml、固体 /100g）→ 超标即 block，若 `downgrade_to` 存在则弹"一键降级"（R02–R06） |
-| `allergen_scan` | 致敏物扫描 | `allergen_groups{}`（8 类词库）、`sulphite_threshold_ppm: 10`、`review_keywords{}`、`exclude_keywords{}` | 三层匹配：①直接命中 → 无警示则 block + `warning_templates[]` 生成繁英警示栏；②`review_keywords`（"蛋/蛋白"等泛匹配词）命中 → 只提示人工覆核、不拦截，避免豌豆蛋白/乳清蛋白等误报；③`exclude_keywords`（如"鱼香"调味名）→ 直接排除（R07） |
+| `claim_threshold` | 营养声称阈值 | `claim_keywords[]`、`nutrient`、`threshold_solid/liquid`、`operator`、`downgrade_to` | 文案或标签命中关键词 → 取对应营养素数值 → 与阈值比较（液体按 /100ml、固体 /100g）→ 超标即 block，若 `downgrade_to` 存在则弹"一键降级"（R02–R06、R13 零卡/低能量、R14 反式脂肪三重复合条件、R15 纤维来源 vs 高） |
+| `allergen_scan` | 致敏物扫描（R07 三段式） | `pipeline[]`、`allergen_groups{}`（8 类词库）、`sulphite_threshold_ppm: 10`、`review_keywords{}`、`exclude_keywords{}` | ①识别：直接命中 → 查标签是否已按法定名称披露——**已披露 → 放行＋港式法定名称强化建议；未披露 → block + `warning_templates[]` 生成繁英警示栏**；②来源核实：衍生成分单独标记（植脂末之酪蛋白酸钠→奶类、磷脂未标来源→须标大豆）；③`review_keywords`（"蛋/蛋白"泛匹配）命中只提示人工覆核不拦截；`exclude_keywords`（如"鱼香"调味名）直接排除 |
 | `banned_terms` | 违禁宣称词 | `banned_terms[]`、`rewrite_suggestions[]` | 详情页文案匹配 → 命中即 block + 给改写建议（R08/R09） |
 | `required_page_elements` | 购买邀请要素 | `required_elements[]` | 商品页/结账页检查总价含税、运费、退换政策 → 缺则自动补模板（R10） |
 | `label_checklist` | 标签要素 | `checklist[]` | 8 项打勾，缺项生成补充模板（R11） |
@@ -54,7 +54,9 @@
 2. **每份标示也算数**：即使标签按"每份"标，声称条件仍按每 100g/ml 校验（CFS 指引注释）
 3. **脂肪类声称连带胆固醇**：任何 0脂/低脂/0反式 命中时，检查膽固醇数值是否存在，不存在追加缺项提示（这是 5/5 触发率的连带校验，很出彩）
 4. R09（绝对化用语）有 `severity: red_unless_evidence` + `evidence_fields[]`：商家上传统计来源后可降为放行
+5. **语料库 T/V/X 模板体系（v1.3）**：语料库新增「模板類型／港版變量模板／英文變量模板」三列——T＝純表達模板直接套用；V＝變量模板，`{槽位}`（如 `{糖含量實測}`、`{免運門檻}`、`{發貨時限}`）必须以商品实测值或店铺设置填充，**禁止照抄示範數值**（避免转译时编造商品事实）；X＝含认证类内容（SGS、GI 值），无该商品检测报告时整句删除。标注「＝港版／＝英文」表示直接套用对应示范列。
 
 ## 5. v2 备用阈值（如果 B 想加规则直接抄）
 
-高钙：固体 ≥240mg/100g、液体 ≥120mg/100ml；不含能量（液体）≤4kcal/100ml；高纤维：来源 ≥3g、高 ≥6g/100g（固体）——出处见 `research/compliance/規則核對筆記.md` 第五节。
+高钙：固体 ≥240mg/100g、液体 ≥120mg/100ml（GovHK 营养声称指引，出处见 `research/compliance/規則核對筆記.md` 第五节）。
+注：能量（R13）、反式脂肪（R14）、膳食纤维（R15）已于 v1.3 正式收录，不再属于备用清单。
